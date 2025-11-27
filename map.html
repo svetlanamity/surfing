@@ -1,50 +1,38 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="ru">
 <head>
-  <meta charset="utf-8"/>
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>Выбор точки для прогноза</title>
+    <meta charset="UTF-8">
+    <title>Карта</title>
 
-  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
-  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 
-  <script src="https://telegram.org/js/telegram-web-app.js"></script>
-
-  <style>
-    html, body, #map { height: 100%; margin: 0; padding: 0; }
-    #info { position: absolute; top: 8px; left: 8px; z-index: 1000; background: white; padding: 6px; border-radius: 6px; box-shadow: 0 1px 6px rgba(0,0,0,0.2); }
-  </style>
+    <style>
+        html, body {margin:0; padding:0; height:100%; }
+        #map {width:100%; height:100%;}
+    </style>
 </head>
 <body>
-  <div id="info">Кликни по карте, чтобы отправить точку боту.</div>
-  <div id="map"></div>
+<div id="map"></div>
 
-  <script>
+<script>
     const tg = window.Telegram.WebApp;
     tg.expand();
 
-    const map = L.map('map').setView([59.94, 30.32], 9);
+    const map = L.map('map').setView([59.934280, 30.335099], 12); // СПБ по умолчанию
+
     L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-      maxZoom: 19,
-      attribution: '&copy; OpenStreetMap contributors'
+        maxZoom: 19
     }).addTo(map);
 
-    let marker = null;
+    map.on('click', function(e){
+        const coords = {lat: e.latlng.lat, lng: e.latlng.lng};
+        L.marker([coords.lat, coords.lng]).addTo(map);
 
-    function sendCoords(lat, lon) {
-      const payload = { lat: lat, lon: lon };
-      tg.sendData(JSON.stringify(payload));
-      // Можно закрывать WebApp: tg.close()
-    }
-
-    map.on('click', function(e) {
-      const lat = e.latlng.lat;
-      const lon = e.latlng.lng;
-      if (marker) map.removeLayer(marker);
-      marker = L.marker([lat, lon]).addTo(map);
-      marker.bindPopup("Отправлено: " + lat.toFixed(6) + ", " + lon.toFixed(6)).openPopup();
-      sendCoords(lat, lon);
+        // Отправка данных обратно в Telegram
+        tg.sendData(JSON.stringify(coords));
     });
-  </script>
+</script>
 </body>
 </html>
